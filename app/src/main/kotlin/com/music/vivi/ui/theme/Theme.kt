@@ -33,7 +33,20 @@ import com.music.vivi.constants.SelectedFontKey
 import com.music.vivi.constants.AppFont
 import com.music.vivi.utils.rememberPreference
 
-val DefaultThemeColor = Color(0xFFED5564)
+val DefaultThemeColor = Color(0xFF7C5CFF) // Mokka Ambient Violet
+
+// Mokka-inspired deep obsidian surfaces & luminous text tokens
+private val NyxCanvasDeep = Color(0xFF08080C)
+private val NyxCanvas = Color(0xFF0E1317)
+private val NyxSunken = Color(0xFF10161A)
+private val NyxSurface1 = Color(0xFF141B21)
+private val NyxSurface2 = Color(0xFF192229)
+private val NyxSurface3 = Color(0xFF232D34)
+private val NyxTextPrimary = Color(0xFFF4F4F8)
+private val NyxFrostTitle = Color(0xFFEDF2F5)
+private val NyxTextSecondary = Color(0xFF8B9AA6)
+private val NyxBorderDefault = Color(0x389EB2C2)
+private val NyxBorderSubtle = Color(0x0FFFFFFF)
 
 @Composable
 fun vivimusicTheme(
@@ -50,30 +63,33 @@ fun vivimusicTheme(
         getTypography(brandFont = brandFont, plainFont = brandFont)
     }
 
+    // Use system dynamic colors only when explicitly set to Color.Transparent
+    val useSystemDynamicColor = (themeColor == Color.Transparent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+    val isMonochrome = themeColor.toArgb() == 0xFF000000.toInt()
 
-    // Determine if system dynamic colors should be used (Android S+ and default theme color)
-    val useSystemDynamicColor = (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-
-    // Select the appropriate color scheme generation method
+    // Select the appropriate color scheme generation method using PaletteStyle.Vibrant for intense neon tones
     val baseColorScheme = if (useSystemDynamicColor) {
-        // Use standard Material 3 dynamic color functions for system wallpaper colors
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
-        // Use materialKolor only when a specific seed color is provided
         rememberDynamicColorScheme(
-            seedColor = themeColor, // themeColor is guaranteed non-default here
+            seedColor = themeColor,
             isDark = darkTheme,
             specVersion = ColorSpec.SpecVersion.SPEC_2025,
-            style = if (themeColor.toArgb() == 0xFF000000.toInt()) PaletteStyle.Monochrome else PaletteStyle.TonalSpot
+            style = if (isMonochrome) PaletteStyle.Monochrome else PaletteStyle.Vibrant
         )
     }
 
-    // Apply pureBlack modification if needed, similar to original logic
-    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme) {
-        if (darkTheme && pureBlack) {
-            baseColorScheme.pureBlack(true)
+    // Apply Mokka-inspired deep obsidian surfaces and luminous neon accent boost in dark mode
+    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme, isMonochrome, themeColor) {
+        val nyxScheme = if (darkTheme && !isMonochrome) {
+            baseColorScheme.withNyxNeonGlow(seedColor = themeColor)
         } else {
             baseColorScheme
+        }
+        if (darkTheme && pureBlack) {
+            nyxScheme.pureBlack(true)
+        } else {
+            nyxScheme
         }
     }
 
@@ -85,6 +101,46 @@ fun vivimusicTheme(
     )
 }
 
+private fun Color.boostNeonLuminance(minSaturation: Float = 0.72f, minBrightness: Float = 0.88f): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(this.toArgb(), hsv)
+    if (hsv[1] > 0.08f) {
+        hsv[1] = hsv[1].coerceIn(minSaturation, 1.0f)
+        hsv[2] = hsv[2].coerceIn(minBrightness, 1.0f)
+    }
+    return Color(android.graphics.Color.HSVToColor(hsv))
+}
+
+private fun ColorScheme.withNyxNeonGlow(seedColor: Color): ColorScheme {
+    val luminousPrimary = (if (seedColor != Color.Transparent) seedColor else primary)
+        .boostNeonLuminance(minSaturation = 0.75f, minBrightness = 0.92f)
+    val luminousSecondary = secondary.boostNeonLuminance(minSaturation = 0.68f, minBrightness = 0.88f)
+    val luminousTertiary = tertiary.boostNeonLuminance(minSaturation = 0.68f, minBrightness = 0.88f)
+    return copy(
+        primary = luminousPrimary,
+        onPrimary = NyxCanvasDeep,
+        primaryContainer = luminousPrimary.copy(alpha = 0.24f),
+        onPrimaryContainer = NyxTextPrimary,
+        secondary = luminousSecondary,
+        secondaryContainer = luminousSecondary.copy(alpha = 0.20f),
+        onSecondaryContainer = NyxTextPrimary,
+        tertiary = luminousTertiary,
+        background = NyxCanvasDeep,
+        onBackground = NyxTextPrimary,
+        surface = NyxCanvas,
+        onSurface = NyxFrostTitle,
+        surfaceVariant = NyxSurface2,
+        onSurfaceVariant = NyxTextSecondary,
+        surfaceContainerLowest = NyxCanvasDeep,
+        surfaceContainerLow = NyxSunken,
+        surfaceContainer = NyxSurface1,
+        surfaceContainerHigh = NyxSurface2,
+        surfaceContainerHighest = NyxSurface3,
+        outline = NyxBorderDefault,
+        outlineVariant = NyxBorderSubtle
+    )
+}
+
 fun Bitmap.extractThemeColor(): Color {
     val colorsToPopulation = Palette.from(this)
         .maximumColorCount(8)
@@ -92,7 +148,7 @@ fun Bitmap.extractThemeColor(): Color {
         .swatches
         .associate { it.rgb to it.population }
     val rankedColors = Score.score(colorsToPopulation)
-    return Color(rankedColors.first())
+    return Color(rankedColors.first()).boostNeonLuminance(minSaturation = 0.72f, minBrightness = 0.90f)
 }
 
 fun Bitmap.extractGradientColors(): List<Color> {
@@ -102,13 +158,16 @@ fun Bitmap.extractGradientColors(): List<Color> {
         .swatches
         .associate { it.rgb to it.population }
 
-    val orderedColors = Score.score(extractedColors, 2, 0xff4285f4.toInt(), true)
+    val orderedColors = Score.score(extractedColors, 2, 0xff7c5cff.toInt(), true)
         .sortedByDescending { Color(it).luminance() }
 
     return if (orderedColors.size >= 2)
-        listOf(Color(orderedColors[0]), Color(orderedColors[1]))
+        listOf(
+            Color(orderedColors[0]).boostNeonLuminance(minSaturation = 0.75f, minBrightness = 0.92f),
+            Color(orderedColors[1]).boostNeonLuminance(minSaturation = 0.68f, minBrightness = 0.82f)
+        )
     else
-        listOf(Color(0xFF595959), Color(0xFF0D0D0D))
+        listOf(Color(0xFF7C5CFF), NyxCanvasDeep)
 }
 
 fun ColorScheme.pureBlack(apply: Boolean) =

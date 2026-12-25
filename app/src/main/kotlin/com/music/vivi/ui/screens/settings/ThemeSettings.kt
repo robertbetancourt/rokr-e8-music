@@ -115,27 +115,27 @@ data class ThemePalette(
 )
 
 val PaletteColors = listOf(
-    ThemePalette(R.string.palette_dynamic, Color.Transparent), // Sentinel for System/Dynamic colors
-    ThemePalette(R.string.palette_crimson, Color(0xFFEC5464)), // Slightly shifted from DefaultThemeColor (0xFFED5564) to avoid conflict
-    ThemePalette(R.string.palette_rose, Color(0xFFD81B60)),
-    ThemePalette(R.string.palette_purple, Color(0xFF8E24AA)),
+    ThemePalette(R.string.palette_dynamic, Color.Transparent), // Sentinel for Default Nyx Neon / Dynamic
+    ThemePalette(R.string.palette_crimson, Color(0xFFFF3B5C)), // Mokka Carmín
+    ThemePalette(R.string.palette_rose, Color(0xFFFF5FC8)), // Mokka Chicle
+    ThemePalette(R.string.palette_purple, Color(0xFFA855F7)), // Mokka Amatista
     ThemePalette(R.string.palette_monochrome, Color(0xFF000000)),
-    ThemePalette(R.string.palette_deep_purple, Color(0xFF5E35B1)),
-    ThemePalette(R.string.palette_indigo, Color(0xFF3949AB)),
-    ThemePalette(R.string.palette_blue, Color(0xFF1E88E5)),
-    ThemePalette(R.string.palette_sky_blue, Color(0xFF039BE5)),
-    ThemePalette(R.string.palette_cyan, Color(0xFF00ACC1)),
-    ThemePalette(R.string.palette_teal, Color(0xFF00897B)),
-    ThemePalette(R.string.palette_green, Color(0xFF43A047)),
-    ThemePalette(R.string.palette_light_green, Color(0xFF7CB342)),
-    ThemePalette(R.string.palette_lime, Color(0xFFC0CA33)),
-    ThemePalette(R.string.palette_yellow, Color(0xFFFDD835)),
-    ThemePalette(R.string.palette_amber, Color(0xFFFFB300)),
-    ThemePalette(R.string.palette_orange, Color(0xFFFB8C00)),
-    ThemePalette(R.string.palette_deep_orange, Color(0xFFF4511E)),
-    ThemePalette(R.string.palette_brown, Color(0xFF6D4C41)),
-    ThemePalette(R.string.palette_grey, Color(0xFF757575)),
-    ThemePalette(R.string.palette_blue_grey, Color(0xFF546E7A)),
+    ThemePalette(R.string.palette_deep_purple, Color(0xFF8B5CF6)), // Mokka Veredicto
+    ThemePalette(R.string.palette_indigo, Color(0xFF6366F1)),
+    ThemePalette(R.string.palette_blue, Color(0xFF5B8CFF)), // Mokka Cobalto
+    ThemePalette(R.string.palette_sky_blue, Color(0xFF38BDF8)),
+    ThemePalette(R.string.palette_cyan, Color(0xFF22D3EE)), // Mokka Voltio
+    ThemePalette(R.string.palette_teal, Color(0xFF2DD4BF)),
+    ThemePalette(R.string.palette_green, Color(0xFF34E89E)), // Mokka Toxina
+    ThemePalette(R.string.palette_light_green, Color(0xFF4ADE80)),
+    ThemePalette(R.string.palette_lime, Color(0xFFA3E635)),
+    ThemePalette(R.string.palette_yellow, Color(0xFFFDE047)),
+    ThemePalette(R.string.palette_amber, Color(0xFFFFC44D)), // Mokka Oro
+    ThemePalette(R.string.palette_orange, Color(0xFFFF8A1F)), // Mokka Mecha
+    ThemePalette(R.string.palette_deep_orange, Color(0xFFFF5A3C)),
+    ThemePalette(R.string.palette_brown, Color(0xFFF2C48D)), // Mokka Crema
+    ThemePalette(R.string.palette_grey, Color(0xFF9EB2C2)), // Mokka Frost
+    ThemePalette(R.string.palette_blue_grey, Color(0xFF64748B)),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -618,7 +618,7 @@ fun ModeCircle(
         rememberDynamicColorScheme(
             seedColor = DefaultThemeColor,
             isDark = effectiveDark,
-            style = PaletteStyle.TonalSpot
+            style = PaletteStyle.Vibrant
         )
     }
     
@@ -748,7 +748,7 @@ fun PaletteItem(
     val colorScheme = rememberDynamicColorScheme(
         seedColor = palette.seedColor,
         isDark = isSystemDark,
-        style = if (palette.seedColor.toArgb() == 0xFF000000.toInt()) PaletteStyle.Monochrome else PaletteStyle.TonalSpot
+        style = if (palette.seedColor.toArgb() == 0xFF000000.toInt()) PaletteStyle.Monochrome else PaletteStyle.Vibrant
     )
     
     // Scale animation on selection

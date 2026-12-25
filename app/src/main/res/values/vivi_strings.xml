@@ -1276,7 +1276,7 @@
     <!-- Setup Wizard -->
     <string name="setup_welcome_hi_there">Hi there</string>
     <string name="setup_welcome_title">Welcome to</string>
-    <string name="setup_welcome_app_name">ViviMusic</string>
+    <string name="setup_welcome_app_name">Nyx</string>
     <string name="setup_welcome_tagline">Stream, download and play your favourite music with zero ads.</string>
     <string name="setup_btn_get_started">Get started</string>
     <string name="setup_btn_apply">Apply</string>

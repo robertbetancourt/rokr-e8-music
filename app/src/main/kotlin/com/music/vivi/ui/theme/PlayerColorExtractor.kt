@@ -51,24 +51,24 @@ object PlayerColorExtractor {
             val bestColor = Color(bestSwatch.rgb)
             // Ensure the color is suitable for use
             if (isColorVibrant(bestColor)) {
-                enhanceColorVividness(bestColor, 1.3f)
+                enhanceColorVividness(bestColor, 1.55f)
             } else {
-                // If not vibrant, use dominant color with slight enhancement
-                enhanceColorVividness(fallbackDominant, 1.1f)
+                // If not vibrant, use dominant color with luminous neon enhancement
+                enhanceColorVividness(fallbackDominant, 1.35f)
             }
         } else {
-            enhanceColorVividness(fallbackDominant, 1.1f)
+            enhanceColorVividness(fallbackDominant, 1.35f)
         }
         
-        // Create sophisticated gradient with 3 color points
+        // Create luminous gradient with 3 color points anchored to Mokka deep canvas
         listOf(
-            primaryColor, // Start: primary vibrant color
+            primaryColor, // Start: primary luminous neon color
             primaryColor.copy(
-                red = (primaryColor.red * 0.6f).coerceAtLeast(0f),
-                green = (primaryColor.green * 0.6f).coerceAtLeast(0f),
-                blue = (primaryColor.blue * 0.6f).coerceAtLeast(0f)
-            ), // Middle: darker version of primary color
-            Color.Black // End: black
+                red = (primaryColor.red * 0.55f).coerceAtLeast(0f),
+                green = (primaryColor.green * 0.55f).coerceAtLeast(0f),
+                blue = (primaryColor.blue * 0.55f).coerceAtLeast(0f)
+            ), // Middle: rich deep halo variant
+            Color(0xFF08080C) // End: deep obsidian stage
         )
     }
 
@@ -86,26 +86,25 @@ object PlayerColorExtractor {
         val brightness = hsv[2] // HSV[2] is brightness
         
         // Color is vibrant if it has sufficient saturation and appropriate brightness
-        // Avoid colors that are too dark or too bright
-        return saturation > 0.25f && brightness > 0.2f && brightness < 0.9f
+        return saturation > 0.22f && brightness > 0.2f && brightness < 0.98f
     }
     
     /**
      * Enhances color vividness by adjusting saturation and brightness
      * 
      * @param color The color to enhance
-     * @param saturationFactor Factor to multiply saturation by (default 1.4)
-     * @return Enhanced color with improved vividness
+     * @param saturationFactor Factor to multiply saturation by (default 1.55)
+     * @return Enhanced color with improved luminous vividness
      */
-    private fun enhanceColorVividness(color: Color, saturationFactor: Float = 1.4f): Color {
+    private fun enhanceColorVividness(color: Color, saturationFactor: Float = 1.55f): Color {
         val argb = color.toArgb()
         val hsv = FloatArray(3)
         android.graphics.Color.colorToHSV(argb, hsv)
         
-        // Increase saturation for more vivid colors
+        // Increase saturation for intense glowing colors
         hsv[1] = (hsv[1] * saturationFactor).coerceAtMost(1.0f)
-        // Adjust brightness for better visibility
-        hsv[2] = (hsv[2] * 0.9f).coerceIn(0.4f, 0.85f)
+        // Keep brightness high so colors glow on dark obsidian surfaces
+        hsv[2] = (hsv[2] * 1.06f).coerceIn(0.48f, 0.96f)
         
         return Color(android.graphics.Color.HSVToColor(hsv))
     }
