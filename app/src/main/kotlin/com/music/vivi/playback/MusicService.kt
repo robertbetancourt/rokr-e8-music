@@ -588,17 +588,12 @@ class MusicService :
     private val streamOkHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectionPool(okhttp3.ConnectionPool(10, 5, java.util.concurrent.TimeUnit.MINUTES))
-            .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+            .connectTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .dns(object : Dns {
-                override fun lookup(hostname: String): List<InetAddress> {
-                    val addresses = Dns.SYSTEM.lookup(hostname)
-                    return when (this@MusicService.ipVersion) {
-                        IpVersion.IPV4 -> addresses.filter { it is Inet4Address }.ifEmpty { addresses }
-                        IpVersion.IPV6 -> addresses.filter { it is Inet6Address }.ifEmpty { addresses }
-                        IpVersion.AUTO -> SmartDns.resolveAuto(hostname, addresses)
-                    }
-                }
+                override fun lookup(hostname: String): List<InetAddress> =
+                    SmartDns.lookupWithDohFallback(hostname, this@MusicService.ipVersion)
             })
             .proxy(YouTube.proxy)
             .proxyAuthenticator { _, response ->
@@ -1013,7 +1008,7 @@ class MusicService :
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
 
         audioQuality = dataStore.get(AudioQualityKey).toEnum(com.music.vivi.constants.AudioQuality.AUTO)
-        ipVersion = dataStore.get(IpVersionKey).toEnum(IpVersion.AUTO)
+        ipVersion = dataStore.get(IpVersionKey).toEnum(IpVersion.IPV4)
         audioNormalizationEnabled = dataStore.get(AudioNormalizationKey, true)
         playerVolume = MutableStateFlow(dataStore.get(PlayerVolumeKey, 1f).coerceIn(0f, 1f))
         applyPrimaryVolume()
@@ -1155,7 +1150,7 @@ class MusicService :
         // Watch for IP version changes
         scope.launch {
             dataStore.data
-                .map { it[IpVersionKey]?.toEnum(IpVersion.AUTO) ?: IpVersion.AUTO }
+                .map { it[IpVersionKey]?.toEnum(IpVersion.IPV4) ?: IpVersion.IPV4 }
                 .distinctUntilChanged()
                 .collect { newIpVersion ->
                     val oldIpVersion = ipVersion

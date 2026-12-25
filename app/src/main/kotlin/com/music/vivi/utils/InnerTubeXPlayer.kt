@@ -86,15 +86,10 @@ object InnerTubeXPlayer {
         engine {
             config {
                 dns(object : Dns {
-                    override fun lookup(hostname: String): List<InetAddress> {
-                        val addresses = Dns.SYSTEM.lookup(hostname)
-                        return when (YouTube.ipVersion) {
-                            IpVersion.IPV4 -> addresses.filterIsInstance<Inet4Address>().ifEmpty { addresses }
-                            IpVersion.IPV6 -> addresses.filterIsInstance<Inet6Address>().ifEmpty { addresses }
-                            IpVersion.AUTO -> SmartDns.resolveAuto(hostname, addresses)
-                        }
-                    }
+                    override fun lookup(hostname: String): List<InetAddress> =
+                        SmartDns.lookupWithDohFallback(hostname, YouTube.ipVersion)
                 })
+                retryOnConnectionFailure(true)
                 proxySelector(object : ProxySelector() {
                     override fun select(uri: URI?): List<Proxy> = listOfNotNull(com.music.innertube.YouTube.proxy ?: Proxy.NO_PROXY)
                     override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) { }
@@ -119,9 +114,9 @@ object InnerTubeXPlayer {
             )
         }
         install(HttpTimeout) {
-            requestTimeoutMillis = 60_000
-            connectTimeoutMillis = 30_000
-            socketTimeoutMillis = 60_000
+            requestTimeoutMillis = 15_000
+            connectTimeoutMillis = 8_000
+            socketTimeoutMillis = 12_000
         }
     }
     val innerTubeX = InnerTube(httpClient)

@@ -171,7 +171,7 @@ Configuration.Provider {
         }
 
         YouTube.useLoginForBrowse = settings[UseLoginForBrowse] ?: true
-        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = IpVersion.AUTO) ?: IpVersion.AUTO
+        YouTube.ipVersion = settings[IpVersionKey]?.toEnum(defaultValue = IpVersion.IPV4) ?: IpVersion.IPV4
         if (YouTube.ipVersion == IpVersion.AUTO) {
             SmartDns.prewarm("music.youtube.com")
         }

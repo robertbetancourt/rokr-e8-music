@@ -128,5 +128,65 @@ object SmartDns {
         done.await(PROBE_TIMEOUT_MS + 100L, TimeUnit.MILLISECONDS)
         return winner.get()
     }
+
+    private data class DohCacheEntry(val addresses: List<InetAddress>, val expiresAtMs: Long)
+    private val dohCache = java.util.concurrent.ConcurrentHashMap<String, DohCacheEntry>()
+    private val ipv4Regex = Regex(""""data"\s*:\s*"(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"""")
+
+    /**
+     * Resilient DNS lookup for flaky residential Wi-Fi:
+     * tries system DNS first, falls back to Cloudflare (1.1.1.1) and Google (8.8.8.8) DoH
+     * if system DNS fails, then applies the requested [IpVersion] preference.
+     */
+    fun lookupWithDohFallback(hostname: String, ipVersion: IpVersion): List<InetAddress> {
+        val addresses = try {
+            val sys = Dns.SYSTEM.lookup(hostname)
+            if (sys.isNotEmpty()) sys else resolveViaDoh(hostname)
+        } catch (e: Exception) {
+            val doh = resolveViaDoh(hostname)
+            if (doh.isNotEmpty()) doh else throw e
+        }
+        return when (ipVersion) {
+            IpVersion.IPV4 -> addresses.filterIsInstance<Inet4Address>().ifEmpty { addresses }
+            IpVersion.IPV6 -> addresses.filterIsInstance<Inet6Address>().ifEmpty { addresses }
+            IpVersion.AUTO -> resolveAuto(hostname, addresses)
+        }
+    }
+
+    private fun resolveViaDoh(hostname: String): List<InetAddress> {
+        val now = System.currentTimeMillis()
+        dohCache[hostname]?.let { cached ->
+            if (now < cached.expiresAtMs) return cached.addresses
+        }
+        val endpoints = listOf(
+            "https://1.1.1.1/dns-query?name=$hostname&type=A",
+            "https://8.8.8.8/resolve?name=$hostname&type=A"
+        )
+        for (urlStr in endpoints) {
+            try {
+                val conn = (java.net.URL(urlStr).openConnection() as javax.net.ssl.HttpsURLConnection).apply {
+                    connectTimeout = 3000
+                    readTimeout = 3000
+                    setRequestProperty("Accept", "application/dns-json")
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val resolved = ipv4Regex.findAll(body)
+                        .mapNotNull { m -> runCatching { InetAddress.getByName(m.groupValues[1]) }.getOrNull() }
+                        .distinct()
+                        .toList()
+                    conn.disconnect()
+                    if (resolved.isNotEmpty()) {
+                        dohCache[hostname] = DohCacheEntry(resolved, now + CACHE_TTL_MS)
+                        return resolved
+                    }
+                }
+                conn.disconnect()
+            } catch (_: Exception) {
+                // Try next DoH endpoint
+            }
+        }
+        return emptyList()
+    }
 }
 

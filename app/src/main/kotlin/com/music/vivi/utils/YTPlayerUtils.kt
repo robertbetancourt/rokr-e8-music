@@ -65,14 +65,8 @@ object YTPlayerUtils {
 
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .dns(object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                val addresses = Dns.SYSTEM.lookup(hostname)
-                return when (YouTube.ipVersion) {
-                    IpVersion.IPV4 -> addresses.filter { it is Inet4Address }.ifEmpty { addresses }
-                    IpVersion.IPV6 -> addresses.filter { it is Inet6Address }.ifEmpty { addresses }
-                    IpVersion.AUTO -> addresses
-                }
-            }
+            override fun lookup(hostname: String): List<InetAddress> =
+                com.music.innertube.SmartDns.lookupWithDohFallback(hostname, YouTube.ipVersion)
         })
         .proxySelector(object : ProxySelector() {
             override fun select(uri: URI?): List<Proxy> = listOfNotNull(YouTube.proxy ?: Proxy.NO_PROXY)
@@ -87,8 +81,9 @@ object YTPlayerUtils {
                     .build()
             } ?: response.request
         }
-        .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
+        .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
         .build()
 
 
