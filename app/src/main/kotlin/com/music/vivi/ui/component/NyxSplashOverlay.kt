@@ -1,21 +1,13 @@
 /**
- * Nyx Music — Fluid Animated Equalizer Splash Overlay
+ * Nyx Music — Silky Delta-Clamped Animated Equalizer Splash Overlay
  * Licensed under GPL-3.0
  */
 
 package com.music.vivi.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -46,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
-import kotlin.math.PI
+import kotlinx.coroutines.launch
 import kotlin.math.sin
 
 private val SplashObsidian = Color(0xFF08080C)
@@ -57,147 +51,153 @@ private val SplashBarColors = listOf(
     Color(0xFFA855F7), // Mokka Amatista
     Color(0xFFFF5FC8), // Mokka Chicle (Neon Pink)
 )
+private val StaticHeights = floatArrayOf(0.32f, 0.70f, 1.0f, 0.64f, 0.28f)
 
 @Composable
 fun NyxSplashOverlay(
-    durationMillis: Long = 1350L
+    durationMillis: Long = 950L
 ) {
-    var visible by remember { mutableStateOf(true) }
-    var textVisible by remember { mutableStateOf(false) }
+    var finished by remember { mutableStateOf(false) }
+    if (finished) return
 
+    val overlayAlpha = remember { Animatable(1f) }
+    val waveAmplitude = remember { Animatable(0f) }
+    val textAlpha = remember { Animatable(0f) }
+    var phase by remember { mutableFloatStateOf(0f) }
+
+    // Delta-clamped frame clock: prevents jumps/glitches if cold-boot frames hitch
     LaunchedEffect(Unit) {
-        delay(180L)
-        textVisible = true
-        delay(durationMillis)
-        visible = false
+        var lastNanos = 0L
+        while (!finished) {
+            withFrameNanos { now ->
+                if (lastNanos != 0L) {
+                    val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceAtMost(0.032f)
+                    phase += dtSec * 6.8f
+                }
+                lastNanos = now
+            }
+        }
     }
 
-    val textAlpha by animateFloatAsState(
-        targetValue = if (textVisible) 1f else 0f,
-        animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing),
-        label = "NyxSplashTextAlpha"
-    )
-    val textOffsetY by animateFloatAsState(
-        targetValue = if (textVisible) 0f else 18f,
-        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
-        label = "NyxSplashTextOffset"
-    )
+    // Coordinated entrance, smooth dance, and silky GPU fade-out
+    LaunchedEffect(Unit) {
+        // Wait briefly for initial composition to settle before starting motion
+        delay(80L)
+        launch {
+            waveAmplitude.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing)
+            )
+        }
+        launch {
+            delay(100L)
+            textAlpha.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
+            )
+        }
+        delay(durationMillis)
+        launch {
+            waveAmplitude.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
+            )
+        }
+        overlayAlpha.animateTo(
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = 340, easing = FastOutSlowInEasing)
+        )
+        finished = true
+    }
 
-    AnimatedVisibility(
-        visible = visible,
-        exit = fadeOut(animationSpec = tween(420, easing = FastOutSlowInEasing)) +
-            scaleOut(targetScale = 1.08f, animationSpec = tween(420, easing = FastOutSlowInEasing)),
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .zIndex(999f)
+            .graphicsLayer { alpha = overlayAlpha.value }
+            .background(SplashObsidian),
+        contentAlignment = Alignment.Center
     ) {
-        val infinite = rememberInfiniteTransition(label = "NyxEqualizerWave")
-        val phase by infinite.animateFloat(
-            initialValue = 0f,
-            targetValue = (2.0 * PI).toFloat(),
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 900, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "NyxWavePhase"
-        )
-        val haloPulse by infinite.animateFloat(
-            initialValue = 0.85f,
-            targetValue = 1.15f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "NyxHaloPulse"
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(SplashObsidian),
-            contentAlignment = Alignment.Center
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            // Ambient Mokka radial glow
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val radius = size.minDimension * 0.44f * haloPulse
+            // Single lightweight GPU-friendly Canvas for halo + 5 slim animated neon bars
+            Canvas(modifier = Modifier.size(width = 180.dp, height = 140.dp)) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val amp = waveAmplitude.value
+
+                // Subtle localized ambient glow (cheap to draw, no full-screen overdraw)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            Color(0x557C5CFF),
-                            Color(0x22FF5FC8),
+                            Color(0x487C5CFF),
+                            Color(0x1AFF5FC8),
                             Color.Transparent
                         ),
                         center = center,
-                        radius = radius
+                        radius = size.minDimension * (0.48f + 0.04f * amp)
                     ),
-                    radius = radius,
+                    radius = size.minDimension * 0.52f,
                     center = center
                 )
-            }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                // Fluid 5-bar slim neon equalizer animation
-                Canvas(modifier = Modifier.size(width = 124.dp, height = 96.dp)) {
-                    val barCount = 5
-                    val barWidth = 7.dp.toPx()
-                    val gap = 15.dp.toPx()
-                    val totalWidth = barCount * barWidth + (barCount - 1) * gap
-                    val startX = (size.width - totalWidth) / 2f
-                    val centerY = size.height / 2f
-                    val maxBarHeight = size.height * 0.90f
-                    val baseWeights = floatArrayOf(0.46f, 0.78f, 1.0f, 0.76f, 0.48f)
+                val barCount = 5
+                val barWidth = 6.5.dp.toPx()
+                val gap = 12.dp.toPx()
+                val totalWidth = barCount * barWidth + (barCount - 1) * gap
+                val startX = (size.width - totalWidth) / 2f
+                val maxBarHeight = 76.dp.toPx()
 
-                    for (i in 0 until barCount) {
-                        val wave = (sin(phase + i * 0.85f) + 1f) * 0.5f
-                        val h = maxBarHeight * (0.28f + 0.72f * baseWeights[i] * (0.42f + 0.58f * wave))
-                        val x = startX + i * (barWidth + gap)
-                        val topY = centerY - h / 2f
-                        val barColor = SplashBarColors[i]
+                for (i in 0 until barCount) {
+                    val base = StaticHeights[i]
+                    val osc = sin(phase + i * 0.95f) * 0.24f * amp
+                    val frac = (base + osc).coerceIn(0.20f, 1.0f)
+                    val h = maxBarHeight * frac
+                    val x = startX + i * (barWidth + gap)
+                    val topY = center.y - h / 2f
+                    val barColor = SplashBarColors[i]
 
-                        // Soft neon glow behind each slim bar
-                        drawRoundRect(
-                            color = barColor.copy(alpha = 0.28f),
-                            topLeft = Offset(x - 2.5.dp.toPx(), topY - 2.5.dp.toPx()),
-                            size = Size(barWidth + 5.dp.toPx(), h + 5.dp.toPx()),
-                            cornerRadius = CornerRadius(barWidth, barWidth)
-                        )
+                    // Soft neon glow capsule
+                    drawRoundRect(
+                        color = barColor.copy(alpha = 0.22f),
+                        topLeft = Offset(x - 2.dp.toPx(), topY - 2.dp.toPx()),
+                        size = Size(barWidth + 4.dp.toPx(), h + 4.dp.toPx()),
+                        cornerRadius = CornerRadius(barWidth, barWidth)
+                    )
 
-                        // Crisp luminous capsule bar
-                        drawRoundRect(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color(0xFFEDF2F5).copy(alpha = 0.92f),
-                                    barColor,
-                                    barColor.copy(alpha = 0.85f)
-                                ),
-                                startY = topY,
-                                endY = topY + h
+                    // Crisp slim neon bar
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFFEDF2F5).copy(alpha = 0.90f),
+                                barColor,
+                                barColor.copy(alpha = 0.85f)
                             ),
-                            topLeft = Offset(x, topY),
-                            size = Size(barWidth, h),
-                            cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
-                        )
-                    }
+                            startY = topY,
+                            endY = topY + h
+                        ),
+                        topLeft = Offset(x, topY),
+                        size = Size(barWidth, h),
+                        cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                Text(
-                    text = "NYX",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 8.sp
-                    ),
-                    color = Color(0xFFEDF2F5),
-                    modifier = Modifier.graphicsLayer {
-                        alpha = textAlpha
-                        translationY = textOffsetY
-                    }
-                )
             }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "NYX",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 9.sp
+                ),
+                color = Color(0xFFEDF2F5),
+                modifier = Modifier.graphicsLayer {
+                    alpha = textAlpha.value
+                    translationY = (1f - textAlpha.value) * 10f
+                }
+            )
         }
     }
 }

@@ -372,7 +372,7 @@ fun BottomSheetPlayer(
     val playerThumbnailShadowElevation by rememberPreference(PlayerThumbnailShadowElevationKey, defaultValue = 8f)
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
-        defaultValue = PlayerBackgroundStyle.LIVE_MESH
+        defaultValue = PlayerBackgroundStyle.GRADIENT
     )
     val appleMusicFitImage by rememberPreference(AppleMusicFitImageKey, defaultValue = false)
     val hideOldPlayerVolumeSlider by rememberPreference(HideOldPlayerVolumeSliderKey, defaultValue = false)

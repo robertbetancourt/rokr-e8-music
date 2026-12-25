@@ -225,24 +225,8 @@ fun SetupWizardScreen(
     var retryTrigger by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(retryTrigger) {
-        if (privacyText == null) {
-            isLoadingPrivacy = true
-            loadPrivacyFailed = false
-            withContext(Dispatchers.IO) {
-                try {
-                    val url = URL("https://raw.githubusercontent.com/vivizzz007/vivi-music/main/docs/privacy/PRIVACY.md")
-                    val fetched = url.openStream().bufferedReader().use { it.readText() }
-                    if (fetched.isNotBlank()) {
-                        privacyText = fetched
-                        loadPrivacyFailed = false
-                    }
-                } catch (_: Exception) {
-                    loadPrivacyFailed = true
-                } finally {
-                    isLoadingPrivacy = false
-                }
-            }
-        }
+        // Remote Vivi PRIVACY.md fetch disabled for streamlined Nyx onboarding
+        isLoadingPrivacy = false
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -581,7 +565,7 @@ fun SetupWizardScreen(
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Text(
-                                            text = "By Vividh P Ashokan",
+                                            text = "Nyx Edition",
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,

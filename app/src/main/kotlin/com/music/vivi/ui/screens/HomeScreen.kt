@@ -857,7 +857,7 @@ fun HomeScreen(
 
                     item(key = "wrapped_card") {
                         AnimatedVisibility(
-                            visible = shouldShowWrappedCard,
+                            visible = false,
                             enter = fadeIn(tween(350)) + expandVertically(tween(350)),
                             exit = fadeOut(tween(400)) + shrinkVertically(tween(400))
                         ) {

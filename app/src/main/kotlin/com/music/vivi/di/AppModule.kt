@@ -126,7 +126,7 @@ object AppModule {
         @ApplicationContext context: Context,
         databaseProvider: DatabaseProvider,
     ): SimpleCache {
-        val cacheSize = context.dataStore[MaxMotionArtworkCacheSizeKey] ?: 512
+        val cacheSize = context.dataStore[MaxMotionArtworkCacheSizeKey] ?: 64
         return SimpleCache(
             context.filesDir.resolve("motionartwork"),
             when (cacheSize) {

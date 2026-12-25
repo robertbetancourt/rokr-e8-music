@@ -729,7 +729,7 @@ class MainActivity : ComponentActivity() {
                 val navigationItems = remember {
                     Screens.MainScreens.filter { it != Screens.ListenTogether }
                 }
-                val (frostedNavBar) = rememberPreference(FrostedBarsKey, defaultValue = true)
+                val (frostedNavBar) = rememberPreference(FrostedBarsKey, defaultValue = false)
                 val (frostedMiniPlayer) = rememberPreference(FrostedMiniPlayerKey, defaultValue = false)
                 val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
                 val (useAppleMiniPlayer) = rememberPreference(UseAppleMiniPlayerKey, defaultValue = false)
