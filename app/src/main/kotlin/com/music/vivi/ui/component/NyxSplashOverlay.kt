@@ -139,11 +139,11 @@ fun NyxSplashOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                // Fluid 5-bar neon equalizer animation
-                Canvas(modifier = Modifier.size(width = 144.dp, height = 96.dp)) {
+                // Fluid 5-bar slim neon equalizer animation
+                Canvas(modifier = Modifier.size(width = 124.dp, height = 96.dp)) {
                     val barCount = 5
-                    val barWidth = 14.dp.toPx()
-                    val gap = 14.dp.toPx()
+                    val barWidth = 7.dp.toPx()
+                    val gap = 15.dp.toPx()
                     val totalWidth = barCount * barWidth + (barCount - 1) * gap
                     val startX = (size.width - totalWidth) / 2f
                     val centerY = size.height / 2f
@@ -152,16 +152,16 @@ fun NyxSplashOverlay(
 
                     for (i in 0 until barCount) {
                         val wave = (sin(phase + i * 0.85f) + 1f) * 0.5f
-                        val h = maxBarHeight * (0.30f + 0.70f * baseWeights[i] * (0.45f + 0.55f * wave))
+                        val h = maxBarHeight * (0.28f + 0.72f * baseWeights[i] * (0.42f + 0.58f * wave))
                         val x = startX + i * (barWidth + gap)
                         val topY = centerY - h / 2f
                         val barColor = SplashBarColors[i]
 
-                        // Soft neon glow behind each bar
+                        // Soft neon glow behind each slim bar
                         drawRoundRect(
-                            color = barColor.copy(alpha = 0.24f),
-                            topLeft = Offset(x - 3.dp.toPx(), topY - 3.dp.toPx()),
-                            size = Size(barWidth + 6.dp.toPx(), h + 6.dp.toPx()),
+                            color = barColor.copy(alpha = 0.28f),
+                            topLeft = Offset(x - 2.5.dp.toPx(), topY - 2.5.dp.toPx()),
+                            size = Size(barWidth + 5.dp.toPx(), h + 5.dp.toPx()),
                             cornerRadius = CornerRadius(barWidth, barWidth)
                         )
 

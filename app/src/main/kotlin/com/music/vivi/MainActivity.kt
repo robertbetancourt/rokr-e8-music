@@ -1047,21 +1047,13 @@ class MainActivity : ComponentActivity() {
                                 Row {
                                     TopAppBar(
                                         navigationIcon = {
-                                            var iconTapCount by remember { mutableIntStateOf(0) }
                                             Box(modifier = Modifier.padding(start = 16.dp)) {
                                                 Image(
                                                     painter = painterResource(R.drawable.icon),
-                                                    contentDescription = null,
+                                                    contentDescription = stringResource(R.string.app_name),
                                                     modifier = Modifier
                                                         .size(32.dp)
-                                                        .clip(CircleShape)
-                                                        .clickable {
-                                                            iconTapCount++
-                                                            if (iconTapCount >= 3) {
-                                                                iconTapCount = 0
-                                                                uriHandler.openUri("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1")
-                                                            }
-                                                        },
+                                                        .clip(CircleShape),
                                                     contentScale = ContentScale.Crop
                                                 )
                                             }

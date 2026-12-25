@@ -23,6 +23,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -208,61 +209,58 @@ fun AppNavigationBar(
             hazeState = hazeState
         )
     } else {
-        val dockBase = if (pureBlack) Color(0xF5050508) else Color(0xF212161E)
+        val barBase = if (pureBlack) Color(0xFA050508) else Color(0xF70B0E14)
         val primaryNeon = MaterialTheme.colorScheme.primary
         val secondaryNeon = MaterialTheme.colorScheme.secondary
         val inactiveColor = if (pureBlack) Color(0xFF8A8A9C) else MaterialTheme.colorScheme.onSurfaceVariant
         val haptics = LocalHapticFeedback.current
         val viewConfiguration = LocalViewConfiguration.current
-        val dockShape = RoundedCornerShape(30.dp)
 
-        val pillModifier = if (hazeState != null) {
-            val blurStyle = remember(dockBase) {
+        val surfaceModifier = if (hazeState != null) {
+            val blurStyle = remember(barBase) {
                 HazeBlurStyle {
                     blurRadius(22.dp)
-                    backgroundColor(dockBase)
-                    colorEffects(listOf(HazeColorEffect.tint(dockBase.copy(alpha = 0.72f))))
+                    backgroundColor(barBase)
+                    colorEffects(listOf(HazeColorEffect.tint(barBase.copy(alpha = 0.82f))))
                 }
             }
-            Modifier
-                .clip(dockShape)
+            modifier
+                .fillMaxWidth()
                 .hazeBlur(
                     input = HazeInput.Sources(hazeState),
                     style = blurStyle
                 )
         } else {
-            Modifier
-                .clip(dockShape)
-                .background(dockBase)
+            modifier
+                .fillMaxWidth()
+                .background(barBase)
         }
 
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = bottomInset + 10.dp),
-            contentAlignment = Alignment.Center
+        Column(
+            modifier = surfaceModifier.padding(bottom = bottomInset)
         ) {
+            // Subtle luminous hairline top divider
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color(0x149EB2C2),
+                                primaryNeon.copy(alpha = 0.35f),
+                                secondaryNeon.copy(alpha = 0.25f),
+                                Color(0x149EB2C2)
+                            )
+                        )
+                    )
+            )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(
-                        elevation = 16.dp,
-                        shape = dockShape,
-                        ambientColor = primaryNeon.copy(alpha = 0.25f),
-                        spotColor = Color.Black.copy(alpha = 0.65f)
-                    )
-                    .then(pillModifier)
-                    .border(
-                        width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color(0x389EB2C2),
-                                Color(0x14FFFFFF)
-                            )
-                        ),
-                        shape = dockShape
-                    )
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                    .height(if (slimNav) 50.dp else 56.dp)
+                    .padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -311,38 +309,31 @@ fun AppNavigationBar(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessMedium
                         ),
-                        label = "NavIconScale"
+                        label = "SpotifyNavIconScale"
                     )
-                    val contentTint by animateColorAsState(
+                    val indicatorScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1f else 0f,
+                        animationSpec = spring(
+                            dampingRatio = 0.72f,
+                            stiffness = 420f
+                        ),
+                        label = "SpotifyNavIndicator"
+                    )
+                    val labelColor by animateColorAsState(
                         targetValue = if (isSelected) Color(0xFFEDF2F5) else inactiveColor,
-                        animationSpec = tween(220),
-                        label = "NavContentTint"
+                        animationSpec = tween(200),
+                        label = "SpotifyNavLabelColor"
                     )
-
-                    val activePillBg = Brush.horizontalGradient(
-                        colors = listOf(
-                            primaryNeon.copy(alpha = 0.28f),
-                            secondaryNeon.copy(alpha = 0.16f)
-                        )
+                    val iconTint by animateColorAsState(
+                        targetValue = if (isSelected) primaryNeon else inactiveColor,
+                        animationSpec = tween(200),
+                        label = "SpotifyNavIconTint"
                     )
 
                     Box(
                         modifier = Modifier
-                            .height(46.dp)
-                            .clip(CircleShape)
-                            .then(
-                                if (isSelected) {
-                                    Modifier
-                                        .background(activePillBg)
-                                        .border(
-                                            width = 1.dp,
-                                            color = primaryNeon.copy(alpha = 0.55f),
-                                            shape = CircleShape
-                                        )
-                                } else {
-                                    Modifier
-                                }
-                            )
+                            .weight(1f)
+                            .height(if (slimNav) 50.dp else 56.dp)
                             .clickable(
                                 interactionSource = interactionSource,
                                 indication = null,
@@ -352,24 +343,35 @@ fun AppNavigationBar(
                                         onItemClick(screen, isSelected)
                                     }
                                 }
-                            )
-                            .animateContentSize(
-                                animationSpec = spring(
-                                    dampingRatio = 0.74f,
-                                    stiffness = 380f
-                                )
-                            )
-                            .padding(horizontal = if (isSelected) 16.dp else 14.dp),
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                        // Top glowing neon indicator bar for active tab
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .width(26.dp)
+                                .height(2.5.dp)
+                                .graphicsLayer {
+                                    scaleX = indicatorScale
+                                    alpha = indicatorScale
+                                }
+                                .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(primaryNeon, secondaryNeon)
+                                    )
+                                )
+                        )
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Icon(
                                 painter = painterResource(id = iconRes),
                                 contentDescription = stringResource(screen.titleId),
-                                tint = if (isSelected) primaryNeon else contentTint,
+                                tint = iconTint,
                                 modifier = Modifier
                                     .size(22.dp)
                                     .graphicsLayer {
@@ -377,29 +379,16 @@ fun AppNavigationBar(
                                         scaleY = iconScale
                                     }
                             )
-                            AnimatedVisibility(
-                                visible = isSelected && !slimNav,
-                                enter = fadeIn(tween(180)) + expandHorizontally(
-                                    animationSpec = spring(
-                                        dampingRatio = 0.76f,
-                                        stiffness = 400f
-                                    )
-                                ),
-                                exit = fadeOut(tween(120)) + shrinkHorizontally(
-                                    animationSpec = tween(160)
+                            if (!slimNav) {
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = stringResource(screen.titleId),
+                                    color = labelColor,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = stringResource(screen.titleId),
-                                        color = contentTint,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
                             }
                         }
                     }
