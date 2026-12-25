@@ -54,8 +54,12 @@ jobs:
         run: |
           ./gradlew assembleUniversalGmsDebug --no-configuration-cache --console=plain --warning-mode summary
 
-      - name: Upload Debug APK
+      - name: Rename APK to Nyx.apk
+        run: |
+          cp app/build/outputs/apk/universalGms/debug/*.apk app/build/outputs/apk/universalGms/debug/Nyx.apk
+
+      - name: Upload Nyx APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-universal-gms-debug
-          path: app/build/outputs/apk/universalGms/debug/*.apk
+          name: Nyx-APK
+          path: app/build/outputs/apk/universalGms/debug/Nyx.apk

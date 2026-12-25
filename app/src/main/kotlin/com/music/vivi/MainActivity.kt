@@ -205,6 +205,7 @@ import com.music.vivi.playback.MusicService.MusicBinder
 import com.music.vivi.playback.PlayerConnection
 import com.music.vivi.playback.queues.YouTubeQueue
 import com.music.vivi.ui.component.AppNavigationBar
+import com.music.vivi.ui.component.NyxSplashOverlay
 import com.music.vivi.ui.component.AppNavigationRail
 import com.music.vivi.ui.component.BottomSheetMenu
 import com.music.vivi.ui.component.BottomSheetPage
@@ -690,33 +691,7 @@ class MainActivity : ComponentActivity() {
                                 horizontalArrangement = Arrangement.SpaceEvenly,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val btnModifier = Modifier.size(44.dp)
-                                val btnColors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                )
-                                val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
-                                
-                                IconButton(
-                                    onClick = { uriHandler.openUri("https://ko-fi.com/vivizzz007") },
-                                    modifier = btnModifier,
-                                    colors = btnColors
-                                ) {
-                                    Icon(painter = painterResource(R.drawable.buymeacoffee), contentDescription = "Buy Me A Coffee", tint = iconTint)
-                                }
-                                IconButton(
-                                    onClick = { uriHandler.openUri("https://paypal.me/vivizzz007") },
-                                    modifier = btnModifier,
-                                    colors = btnColors
-                                ) {
-                                    Icon(painter = painterResource(R.drawable.paypal), contentDescription = "PayPal", tint = iconTint)
-                                }
-                                IconButton(
-                                    onClick = { uriHandler.openUri("upi://pay?pa=vivizzz007@upi") },
-                                    modifier = btnModifier,
-                                    colors = btnColors
-                                ) {
-                                    Icon(painter = painterResource(R.drawable.currency_rupee_upi), contentDescription = "UPI", tint = iconTint)
-                                }
+                                // Donation links removed for personal Nyx build
                             }
                         }
                     }
@@ -750,14 +725,9 @@ class MainActivity : ComponentActivity() {
 
                 val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
                 val (floatingNav) = rememberPreference(FloatingNavBarKey, defaultValue = false)
-                val (listenTogetherInTopBarPref) = rememberPreference(ListenTogetherInTopBarKey, defaultValue = true)
-                val listenTogetherInTopBar = listenTogetherInTopBarPref && !floatingNav
-                val navigationItems = remember(listenTogetherInTopBar) {
-                    if (listenTogetherInTopBar) {
-                        Screens.MainScreens.filter { it != Screens.ListenTogether }
-                    } else {
-                        Screens.MainScreens
-                    }
+                val listenTogetherInTopBar = false
+                val navigationItems = remember {
+                    Screens.MainScreens.filter { it != Screens.ListenTogether }
                 }
                 val (frostedNavBar) = rememberPreference(FrostedBarsKey, defaultValue = true)
                 val (frostedMiniPlayer) = rememberPreference(FrostedMiniPlayerKey, defaultValue = false)
@@ -1577,6 +1547,8 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+
+                    NyxSplashOverlay()
                 }
 
                 AnimatedVisibility(

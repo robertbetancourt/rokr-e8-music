@@ -272,7 +272,7 @@ fun SetupWizardScreen(
     }
 
     BackHandler(enabled = currentStep > 0) {
-        currentStep--
+        currentStep = if (currentStep == 4) 1 else currentStep - 1
     }
 
     val bounceAnim = remember { Animatable(0f) }
@@ -358,7 +358,7 @@ fun SetupWizardScreen(
                 title = {},
                 navigationIcon = {
                     if (currentStep > 0) {
-                        IconButton(onClick = { currentStep-- }) {
+                        IconButton(onClick = { currentStep = if (currentStep == 4) 1 else currentStep - 1 }) {
                             Icon(
                                 painter = painterResource(R.drawable.arrow_back),
                                 contentDescription = stringResource(R.string.back_button_desc)
@@ -372,9 +372,7 @@ fun SetupWizardScreen(
             )
 
         val targetProgress = when (currentStep) {
-            1 -> 0.25f
-            2 -> 0.50f
-            3 -> 0.75f
+            1 -> 0.50f
             4 -> 1.0f
             else -> 0f
         }
@@ -733,95 +731,6 @@ fun SetupWizardScreen(
                                             }
                                         )
                                     )
-                                    if (isGms) {
-                                        add(
-                                            Material3SettingsItem(
-                                                icon = painterResource(R.drawable.apk_install),
-                                                title = {
-                                                    Text(
-                                                        text = stringResource(R.string.setup_permission_install_title),
-                                                        fontWeight = FontWeight.SemiBold
-                                                    )
-                                                },
-                                                description = {
-                                                    Text(text = stringResource(R.string.setup_permission_install_desc))
-                                                },
-                                                trailingContent = {
-                                                    Switch(
-                                                        checked = installAllowed,
-                                                        onCheckedChange = {
-                                                            if (!installAllowed) {
-                                                                installLauncher.launch(
-                                                                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                                                        .apply { data = Uri.parse("package:${context.packageName}") }
-                                                                )
-                                                            }
-                                                        },
-                                                        thumbContent = {
-                                                            Icon(
-                                                                painter = painterResource(
-                                                                    if (installAllowed) R.drawable.check else R.drawable.close
-                                                                ),
-                                                                contentDescription = null,
-                                                                modifier = Modifier.size(SwitchDefaults.IconSize)
-                                                            )
-                                                        }
-                                                    )
-                                                },
-                                                onClick = {
-                                                    if (!installAllowed) {
-                                                        installLauncher.launch(
-                                                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                                                .apply { data = Uri.parse("package:${context.packageName}") }
-                                                        )
-                                                    }
-                                                }
-                                            )
-                                        )
-                                    }
-                                    add(
-                                        Material3SettingsItem(
-                                            icon = painterResource(R.drawable.update),
-                                            title = {
-                                                Text(
-                                                    text = stringResource(R.string.auto_update_check),
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                            },
-                                            description = {
-                                                Text(text = stringResource(R.string.setting_auto_update_desc))
-                                            },
-                                            trailingContent = {
-                                                Switch(
-                                                    checked = autoUpdateEnabled,
-                                                    onCheckedChange = { enabled ->
-                                                        autoUpdateEnabled = enabled
-                                                        saveAutoUpdateCheckSetting(context, enabled)
-                                                        if (!enabled) {
-                                                            saveUpdateAvailableState(context, false)
-                                                        }
-                                                    },
-                                                    thumbContent = {
-                                                        Icon(
-                                                            painter = painterResource(
-                                                                if (autoUpdateEnabled) R.drawable.check else R.drawable.close
-                                                            ),
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(SwitchDefaults.IconSize)
-                                                        )
-                                                    }
-                                                )
-                                            },
-                                            onClick = {
-                                                val enabled = !autoUpdateEnabled
-                                                autoUpdateEnabled = enabled
-                                                saveAutoUpdateCheckSetting(context, enabled)
-                                                if (!enabled) {
-                                                    saveUpdateAvailableState(context, false)
-                                                }
-                                            }
-                                        )
-                                    )
                                 }
                             )
 
@@ -835,7 +744,7 @@ fun SetupWizardScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 FilledTonalButton(
-                                    onClick = { currentStep = 2 },
+                                    onClick = { currentStep = 4 },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(56.dp),
@@ -854,7 +763,7 @@ fun SetupWizardScreen(
                                     )
                                 }
                                 Button(
-                                    onClick = { currentStep = 2 },
+                                    onClick = { currentStep = 4 },
                                     modifier = Modifier.size(56.dp),
                                     shapes = ButtonDefaults.shapes(
                                         shape = RoundedCornerShape(20.dp),

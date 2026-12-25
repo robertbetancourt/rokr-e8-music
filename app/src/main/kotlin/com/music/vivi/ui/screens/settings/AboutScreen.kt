@@ -143,7 +143,7 @@ fun AboutScreen(
                 ),
                 headlineContent = {
                     Text(
-                        text = stringResource(R.string.vivi_music_title),
+                        text = stringResource(R.string.app_name),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -158,7 +158,7 @@ fun AboutScreen(
                 },
                 trailingContent = {
                     androidx.compose.material3.IconButton(
-                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music") },
+                        onClick = { uriHandler.safeOpenUri(context, "https://github.com/robertbetancourt/rokr-e8-music") },
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer
                         )
@@ -172,115 +172,6 @@ fun AboutScreen(
                 }
             )
         }
-        
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // Developer Section
-        ExpressiveSettingGroup(
-            items = listOf(
-                Material3SettingsItem(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.developer_name),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    description = {
-                        Surface(
-                            modifier = Modifier.padding(top = 4.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clip(cookieShape)
-                                        .background(MaterialTheme.colorScheme.secondary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.check),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondary,
-                                        modifier = Modifier.size(10.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.app_developer),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                            }
-                        }
-                    },
-                    leadingContent = {
-                        Image(
-                            painter = painterResource(R.drawable.dev),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(cookieShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007") },
-                    isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.favorite),
-                    title = { Text(stringResource(R.string.support)) },
-                    searchKey = R.string.support,
-                    description = { Text(stringResource(R.string.support_desc)) },
-                    onClick = { showSupportDialog = true }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.star),
-                    title = { Text(stringResource(R.string.github_stars)) },
-                    searchKey = R.string.github_stars,
-                    trailingContent = {
-                        val starCount by gitHubViewModel.starCount.collectAsState()
-                        val animatedCount by animateIntAsState(
-                            targetValue = starCount ?: 0,
-                            animationSpec = tween(durationMillis = 2000, easing = FastOutSlowInEasing),
-                            label = "starCountAnimation"
-                        )
-                        if (starCount != null) {
-                            Text(
-                                text = NumberFormat.getInstance().format(animatedCount),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            Text("...")
-                        }
-                    },
-                    onClick = { uriHandler.safeOpenUri(context, "https://github.com/vivizzz007/vivi-music") },
-                    isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.web_link),
-                    title = { Text(stringResource(R.string.website)) },
-                    searchKey = R.string.website,
-                    onClick = { uriHandler.safeOpenUri(context, "https://vivimusic.mkmdevilmi.workers.dev/") },
-                    isExternalLink = true
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.telegram),
-                    title = { Text(stringResource(R.string.telegram_channel)) },
-                    searchKey = R.string.telegram_channel,
-                    onClick = { uriHandler.safeOpenUri(context, "https://t.me/vivimusicapp") },
-                    isExternalLink = true
-                )
-            )
-        )
 //        Spacer(modifier = Modifier.height(10.dp))
 //
 //        // Collaborator Section

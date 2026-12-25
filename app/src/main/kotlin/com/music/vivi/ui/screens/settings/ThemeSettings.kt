@@ -342,40 +342,6 @@ fun ThemeControls(
             items = buildList {
                 add(
                     Material3SettingsItem(
-                        icon = painterResource(R.drawable.image),
-                        title = { Text(stringResource(R.string.app_icon)) },
-                        searchKey = R.string.app_icon,
-                        descriptionBelow = true,
-                        description = {
-                            LazyRow(
-                                modifier = Modifier
-                                    .padding(top = 8.dp, bottom = 4.dp)
-                                    .height(72.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                                contentPadding = PaddingValues(horizontal = 4.dp)
-                            ) {
-                                items(AppIcon.entries) { icon ->
-                                    AppIconItem(
-                                        icon = icon,
-                                        isSelected = selectedAppIcon == icon,
-                                        onClick = {
-                                            if (selectedAppIcon != icon) {
-                                                scope.launch {
-                                                    context.dataStore.edit { it[AppIconKey] = icon.name }
-                                                    applyAppIcon(context, icon)
-                                                    restartApp(context)
-                                                }
-                                            }
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    )
-                )
-
-                add(
-                    Material3SettingsItem(
                         icon = painterResource(R.drawable.routine_theme),
                         title = { Text(stringResource(R.string.theme_mode)) },
                         searchKey = R.string.theme_mode,

@@ -1772,28 +1772,6 @@ fun AppearanceSettings(
                     onClick = { onSlimNavChange(!slimNav) }
                 ),
                 Material3SettingsItem(
-                    icon = painterResource(R.drawable.nav_bar),
-                    title = { Text(stringResource(R.string.floating_navbar)) },
-                    searchKey = R.string.floating_navbar,
-                    description = { Text(stringResource(R.string.floating_navbar_desc)) },
-                    trailingContent = {
-                        Switch(
-                            checked = floatingNavBar,
-                            onCheckedChange = onFloatingNavBarChange,
-                            thumbContent = {
-                                Icon(
-                                    painter = painterResource(
-                                        id = if (floatingNavBar) R.drawable.check else R.drawable.close
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    },
-                    onClick = { onFloatingNavBarChange(!floatingNavBar) }
-                ),
-                Material3SettingsItem(
                     icon = painterResource(R.drawable.blur_on),
                     title = { Text(stringResource(R.string.frosted_navbar)) },
                     searchKey = R.string.frosted_navbar,
