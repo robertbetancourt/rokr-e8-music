@@ -44,30 +44,6 @@ fun IntegrationScreen(
             title = stringResource(R.string.general),
             items = listOf(
                 Material3SettingsItem(
-                    icon = painterResource(R.drawable.discord),
-                    title = { Text(stringResource(R.string.discord_integration)) },
-                    searchKey = R.string.discord_integration,
-                    onClick = {
-                        navController.navigate("settings/integrations/discord")
-                    }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.lastfm),
-                    title = { Text(stringResource(R.string.lastfm_integration)) },
-                    searchKey = R.string.lastfm_integration,
-                    onClick = {
-                        navController.navigate("settings/integrations/lastfm")
-                    }
-                ),
-                Material3SettingsItem(
-                    icon = painterResource(R.drawable.listenbrainz),
-                    title = { Text(stringResource(R.string.listenbrainz_integration)) },
-                    searchKey = R.string.listenbrainz_integration,
-                    onClick = {
-                        navController.navigate("settings/integrations/listenbrainz")
-                    }
-                ),
-                Material3SettingsItem(
                     icon = painterResource(R.drawable.spotify),
                     title = { Text(stringResource(R.string.spotify)) },
                     searchKey = R.string.spotify,

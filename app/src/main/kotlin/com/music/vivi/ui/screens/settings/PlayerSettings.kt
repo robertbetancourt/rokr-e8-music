@@ -360,22 +360,6 @@ fun PlayerSettings(
                     },
                     onClick = { showAudioQualityDialog = true }
                 ))
-                // JioSaavn settings navigation
-                add(Material3SettingsItem(
-                    icon = painterResource(R.drawable.graphic_eq),
-                    title = { Text(stringResource(R.string.jiosaavn_settings)) },
-                    searchKey = R.string.jiosaavn_settings,
-                    description = {
-                        Text(
-                            if (saavnEnabled) {
-                                saavnQuality.toLabel()
-                            } else {
-                                stringResource(R.string.jiosaavn_streaming_disabled)
-                            }
-                        )
-                    },
-                    onClick = { navController.navigate("settings/player/jio") }
-                ))
                 // Video quality settings navigation
                 add(Material3SettingsItem(
                     icon = painterResource(R.drawable.slow_motion_video),

@@ -446,7 +446,7 @@ class MainActivity : ComponentActivity() {
         }
 
         LaunchedEffect(Unit) {
-            if (getAutoUpdateCheckSetting(context)) {
+            if (false && getAutoUpdateCheckSetting(context)) {
                 val betaEnabled = getBetaUpdatesSetting(context)
 
                 // Beta/nightly path: only run once per day at 9 PM or later.

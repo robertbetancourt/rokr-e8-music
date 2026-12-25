@@ -97,7 +97,7 @@ fun SettingsScreen(
     }
 
     LaunchedEffect(Unit) {
-        if (autoUpdateSetting) {
+        if (false && autoUpdateSetting) {
             checkForUpdate(
                 context = context,
                 onSuccess = { _, isAvailable, _, _, _, _, _, _ ->
@@ -199,12 +199,25 @@ fun SettingsScreen(
             val tokens = remember(trimmedQuery) {
                 trimmedQuery.lowercase().split(" ").filter { it.isNotEmpty() }
             }
+            val hiddenRoutes = remember {
+                listOf(
+                    "settings/update",
+                    "settings/integrations/discord",
+                    "settings/integrations/lastfm",
+                    "settings/integrations/listenbrainz",
+                    "listen_together",
+                    "settings/ai",
+                    "settings/player/jio"
+                )
+            }
             val matches = remember(tokens, context) {
                 settingsSearchItems.filter { item ->
-                    val title = context.getString(item.titleRes)
-                    val breadcrumb = item.breadcrumbRes?.let { context.getString(it) }.orEmpty()
-                    val haystack = "$title $breadcrumb ${item.keywords}".lowercase()
-                    tokens.all { token -> haystack.contains(token) }
+                    hiddenRoutes.none { item.route.startsWith(it) } && run {
+                        val title = context.getString(item.titleRes)
+                        val breadcrumb = item.breadcrumbRes?.let { context.getString(it) }.orEmpty()
+                        val haystack = "$title $breadcrumb ${item.keywords}".lowercase()
+                        tokens.all { token -> haystack.contains(token) }
+                    }
                 }
             }
             if (matches.isEmpty()) {
@@ -234,27 +247,10 @@ fun SettingsScreen(
                 )
             }
         } else {
-        // Group 1: Important / Account
+        // Group 1: Account
         ExpressiveSettingGroup(
             itemMinHeight = 64.dp,
             items = buildList {
-                add(
-                    Material3SettingsItem(
-                        icon = painterResource(if (isUpdateAvailable) R.drawable.update_alert else R.drawable.system_update_uptodate),
-                        title = { Text(stringResource(R.string.system_update)) },
-                        description = {
-                            if (isUpdateAvailable) {
-                                Text(
-                                    text = stringResource(R.string.update_available),
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            } else {
-                                Text(stringResource(R.string.app_update_uptodate))
-                            }
-                        },
-                        onClick = { navController.navigate("settings/update") }
-                    )
-                )
                 add(
                     Material3SettingsItem(
                         icon = painterResource(R.drawable.google),
@@ -288,14 +284,6 @@ fun SettingsScreen(
                 )
                 add(
                     Material3SettingsItem(
-                        icon = painterResource(R.drawable.group),
-                        title = { Text(stringResource(R.string.listen_together)) },
-                        description = { Text(stringResource(R.string.setting_listen_together_desc)) },
-                        onClick = { navController.navigate("listen_together_from_topbar") }
-                    )
-                )
-                add(
-                    Material3SettingsItem(
                         icon = painterResource(R.drawable.language),
                         title = { Text(stringResource(R.string.content)) },
                         description = { Text(stringResource(R.string.setting_content_desc)) },
@@ -309,14 +297,6 @@ fun SettingsScreen(
         ExpressiveSettingGroup(
             itemMinHeight = 64.dp,
             items = buildList {
-                add(
-                    Material3SettingsItem(
-                        icon = painterResource(R.drawable.translate),
-                        title = { Text(stringResource(R.string.ai_lyrics_translation)) },
-                        description = { Text(stringResource(R.string.setting_ai_lyrics_translation_desc)) },
-                        onClick = { navController.navigate("settings/ai") }
-                    )
-                )
                 add(
                     Material3SettingsItem(
                         icon = painterResource(R.drawable.security),
